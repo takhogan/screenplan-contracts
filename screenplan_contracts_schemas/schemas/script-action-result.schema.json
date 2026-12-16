@@ -257,7 +257,9 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "engine": { "type": "string", "enum": ["tesseractOCR", "easyOCR"] },
+        "engine": { "type": "string", "enum": ["tesseractOCR", "paddleOCR", "easyOCR"],
+          "description": "The engine that read the text. easyOCR appears only in run logs from engines before PaddleOCR replaced it." },
+        "modelSize": { "type": "string", "enum": ["small", "medium", "high"], "description": "paddleOCR: the model size that ran." },
         "input": { "$ref": "#/$defs/InputArea" },
         "preprocessing": {
           "type": "array",
