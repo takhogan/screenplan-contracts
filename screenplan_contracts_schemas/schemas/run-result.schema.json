@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://screenplan.local/schemas/run-result.schema.json",
+  "title": "RunResult",
+  "description": "run-result.json: the machine-readable result of one script run, written by the engine beside outputs.json in every run folder however the run ends, and printed by `screenplan run --json`. The one run contract the CLI, the host's run routes, MCP and the adapters return.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "version",
+    "status",
+    "exitCode",
+    "script",
+    "devices",
+    "startedAt",
+    "endedAt",
+    "outputs",
+    "error",
+    "needsApproval",
+    "startedBy"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The document's version."
+    },
+    "status": {
+      "$ref": "#/$defs/RunResultStatus"
+    },
+    "exitCode": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The code `screenplan run` exits with for this result: 0 passed, 1 failed or engine error, 2 invalid invocation, 3 needs approval, 4 needs the user, 5 timed out, 6 device unavailable, 7 cancelled. The controller's entry point (script-engine) keeps its own exit codes."
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The script's name (its folder's name)."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The script's id (its folder's id.txt), or null."
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The script version's commit: the git commit of a folder run from a path, or the host's version commit; null when unknown."
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The folder run from a path, or null for a library script."
+        }
+      }
+    },
+    "runId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The run's id (script-engine --script-id)."
+    },
+    "devices": {
+      "type": "object",
+      "description": "The run's device bindings, slot \u2192 device as bound (adb:SERIAL, pikvm:NAME, host, file:PATH, sim:PACK). The key \"*\" is a device bound to every slot (a bare file: or sim:).",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "startedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "endedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "outputs": {
+      "type": "object",
+      "description": "The script's outputs, as outputs.json's \"outputs\": a value json.dumps takes as it is (\"json\"), else its repr (\"repr\"). Secrets are always repr'd, redacted.",
+      "additionalProperties": {
+        "$ref": "#/$defs/RunOutput"
+      }
+    },
+    "error": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/RunError"
+        }
+      ]
+    },
+    "needsApproval": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "needs_approval.json's content when the run stopped for a secret's approval: {status, secret, script, action}."
+    },
+    "needsUser": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "needs_user.json's content when the run stopped at a prompt with nobody to ask: {status, script, action, message, promptType}."
+    },
+    "startedBy": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "Who started the run: cli, controller, or what the starter names (schedule, an agent, an API key's name, a trigger)."
+    },
+    "runFolder": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "The run folder's absolute path on the machine that ran it."
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "RunResultStatus": {
+      "type": "string",
+      "enum": [
+        "passed",
+        "failed",
+        "timed_out",
+        "cancelled",
+        "needs_approval",
+        "needs_user",
+        "error"
+      ],
+      "description": "passed: the script's root ended SUCCESS. failed: it ended FAILURE (error.code SCRIPT_FAILED). error: the run could not run or was stopped by an error (error.code says which). The rest name the stop."
+    },
+    "RunErrorCode": {
+      "type": "string",
+      "enum": [
+        "SCRIPT_FAILED",
+        "TIMEOUT",
+        "CANCELLED",
+        "NEEDS_APPROVAL",
+        "NEEDS_USER",
+        "DEVICE_UNAVAILABLE",
+        "SCRIPT_NOT_FOUND",
+        "INPUT_INVALID",
+        "ENGINE_ERROR"
+      ]
+    },
+    "RunError": {
+      "type": "object",
+      "additionalProperties": true,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/RunErrorCode"
+        },
+        "message": {
+          "type": "string"
+        },
+        "action": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The failing action, \"{actionName}-{actionGroup}\", when known."
+        }
+      }
+    },
+    "RunOutput": {
+      "type": "object",
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "enum": [
+            "json",
+            "repr"
+          ]
+        },
+        "value": {}
+      }
+    }
+  }
+}

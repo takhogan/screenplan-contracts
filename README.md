@@ -20,6 +20,7 @@ packages/
 | `script-status.schema.json`             | Script-Engine-Controller ↔ script-studio               | Entry shape of `running_scripts.json` / `completed_scripts.json`. |
 | `event-status.schema.json`              | Script-Engine-Controller ↔ script-studio               | Entry shape of `running_events.json` / `completed_events.json`. Each event is a `sequence` tree. |
 | `script-action-log.schema.json`         | ScriptEngine (write) → script-studio (read)            | Per-action `action-log.json` produced by `ScriptActionLog._flush`. |
+| `run-result.schema.json`                | ScriptEngine (write) → `screenplan run --json`, the controller, MCP, adapters (read) | `run-result.json`, one per run folder beside `outputs.json`: status, exit code, script, devices, times, outputs, typed error (`SCRIPT_FAILED`, `TIMEOUT`, `NEEDS_APPROVAL`, `NEEDS_USER`, `DEVICE_UNAVAILABLE`, …). |
 | `script-action-artifacts.schema.json`   | both                                                   | Schema for the per-action artifact spec. |
 | `script-action-artifacts.json`          | both                                                   | Canonical mapping `actionName → { pre_file, post_file, supporting_files, attributes }`. |
 | `common.schema.json`                    | -                                                      | Enums and small `$defs` (`SystemName`, `RunStatus`, `FileType`, …), and the device-slot shapes (`SlotName`, `ActionTarget`, `DeviceSlotEntry`, `DeviceBindings`; interface version 23). |
@@ -151,3 +152,8 @@ match the spec.
   ([its README](fixtures/event-grammar/README.md)).
 
 Both suites find this folder beside them, or through `CONTRACTS_DIR` (a worktree).
+
+## License
+
+Apache License 2.0: see [LICENSE](LICENSE). Versions before 0.2.0 were marked
+ISC.

@@ -1,14 +1,15 @@
 {
   "name": "@screenplan/contracts-schemas",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Canonical ScreenPlan JSON Schemas (Script, ScriptAction, ScriptActionLog, queue entries).",
-  "license": "ISC",
+  "license": "Apache-2.0",
   "files": [
     "schemas",
     "screenplan_contracts_schemas",
     "examples",
     "fixtures",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "exports": {
     "./schemas/*": "./schemas/*",
