@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "status": "failed",
+  "exitCode": 1,
+  "script": {
+    "name": "Example",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "commit": null,
+    "path": "/home/user/scripts/Example"
+  },
+  "runId": "11111111-1111-4111-8111-111111111111",
+  "devices": {
+    "*": "sim:/home/user/scripts/Example/sim"
+  },
+  "startedAt": "2026-12-23T07:33:17.022028Z",
+  "endedAt": "2026-12-23T07:33:17.202295Z",
+  "outputs": {},
+  "error": {
+    "code": "SCRIPT_FAILED",
+    "message": "the script ended FAILURE",
+    "action": "detectObject-1"
+  },
+  "needsApproval": null,
+  "needsUser": null,
+  "startedBy": "cli",
+  "runFolder": "/home/user/.config/ScriptEngineController/logs/00000-Example-2026-12-23 07-33-17",
+  "engine": {
+    "name": "screenplan",
+    "version": "0.1.0"
+  }
+}
