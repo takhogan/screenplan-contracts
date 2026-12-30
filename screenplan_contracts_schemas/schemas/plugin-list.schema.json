@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://screenplan.local/schemas/plugin-list.schema.json",
+  "title": "PluginList",
+  "description": "The plugin actions a host's engine has: `screenplan plugins list --json`, the engine's agent tool list-plugins, and the controller's GET /api/plugins. Source of truth: ScriptEngine/plugins.py (describe_plugins). A plugin not on the allowlist is listed from its package metadata only: the engine never imports it, so its title, targets and schema are null until it is allowed.",
+  "type": "object",
+  "required": ["version", "allowlist", "plugins"],
+  "additionalProperties": true,
+  "properties": {
+    "version": { "type": "integer", "const": 1 },
+    "allowlist": {
+      "description": "The allowlist the listing was made with: \"*\" (every installed plugin), or the names allowed (empty: none).",
+      "anyOf": [
+        { "type": "string", "const": "*" },
+        { "type": "array", "items": { "type": "string" } }
+      ]
+    },
+    "pluginPath": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "The extra folders the engine looked for plugins in (SCREENPLAN_PLUGIN_PATH, {data root}/plugins), those that exist."
+    },
+    "plugins": { "type": "array", "items": { "$ref": "#/$defs/PluginEntry" } }
+  },
+  "$defs": {
+    "PluginEntry": {
+      "type": "object",
+      "required": ["name", "allowed"],
+      "additionalProperties": true,
+      "properties": {
+        "name": { "type": "string", "description": "pluginAction's actionData.plugin." },
+        "distribution": { "type": ["string", "null"], "description": "The Python distribution that provides it." },
+        "version": { "type": ["string", "null"] },
+        "license": { "type": ["string", "null"], "description": "The distribution's License-Expression (or License)." },
+        "entryPoint": { "type": ["string", "null"], "description": "module:attribute" },
+        "allowed": { "type": "boolean" },
+        "title": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "targets": {
+          "type": ["array", "null"],
+          "items": { "type": "string", "enum": ["none", "device"] },
+          "description": "none: the action runs on targetSystem none; device: on a device slot."
+        },
+        "schema": { "type": ["object", "null"], "description": "JSON Schema (draft 2020-12) of the action's params, with ScreenPlan's x-screenplan-input, x-screenplan-secret and x-screenplan-widget keywords." },
+        "error": { "type": ["string", "null"], "description": "Why an allowed plugin could not be loaded, or the other packages claiming its name." }
+      }
+    }
+  }
+}

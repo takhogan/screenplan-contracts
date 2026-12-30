@@ -11,6 +11,7 @@
     { "$ref": "#/$defs/ImageToTextResult" },
     { "$ref": "#/$defs/KeyboardResult" },
     { "$ref": "#/$defs/InteractDeviceResult" },
+    { "$ref": "#/$defs/PluginActionResult" },
     { "$ref": "#/$defs/OtherActionResult" }
   ],
   "$defs": {
@@ -405,6 +406,36 @@
           "description": "Empty in version 1.",
           "anyOf": [{ "$ref": "#/$defs/InteractDeviceFields" }, { "$ref": "#/$defs/EmptyFields" }]
         }
+      }
+    },
+    "PluginActionResult": {
+      "type": "object",
+      "description": "A pluginAction: what the engine records around the plugin's ActionResult. Secrets the plugin read through its context are replaced by *** in params and result.",
+      "required": ["format", "version", "action", "action_group", "script_counter", "fields"],
+      "additionalProperties": false,
+      "properties": {
+        "format": { "$ref": "#/$defs/Format" }, "version": { "$ref": "#/$defs/Version" },
+        "capture": { "$ref": "#/$defs/Capture" },
+        "action": { "type": "string", "const": "pluginAction" },
+        "action_group": { "$ref": "#/$defs/ActionGroup" }, "script_counter": { "$ref": "#/$defs/ScriptCounter" },
+        "fields": {
+          "anyOf": [{ "$ref": "#/$defs/PluginActionFields" }, { "$ref": "#/$defs/EmptyFields" }]
+        }
+      }
+    },
+    "PluginActionFields": {
+      "type": "object",
+      "required": ["plugin", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "plugin": { "type": "string", "description": "The plugin's name." },
+        "distribution": { "type": ["string", "null"], "description": "The Python distribution that provides it." },
+        "plugin_version": { "type": ["string", "null"] },
+        "status": { "type": "string", "enum": ["success", "failure"], "description": "ActionResult.status." },
+        "output_var": { "type": ["string", "null"], "description": "The variable ActionResult.output went to." },
+        "variables": { "type": "array", "items": { "type": "string" }, "description": "The names of the other variables the plugin set (ActionResult.variables); never their values." },
+        "params": { "type": "object", "description": "The params the plugin ran with, after evaluation, long text cut, secrets as ***." },
+        "result": { "type": "object", "description": "ActionResult.fields: the plugin's own details, secrets as ***." }
       }
     },
     "OtherActionResult": {
