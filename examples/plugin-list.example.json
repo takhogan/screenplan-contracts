@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "allowlist": ["httpRequest"],
+  "pluginPath": [],
+  "plugins": [
+    {
+      "name": "httpRequest",
+      "distribution": "screenplan-http",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "entryPoint": "screenplan_http:HttpRequest",
+      "allowed": true,
+      "title": "HTTP request",
+      "description": "Calls an HTTP API.",
+      "targets": ["none"],
+      "schema": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "x-screenplan-input": "template" },
+          "method": { "type": "string", "enum": ["GET", "POST"], "default": "GET" }
+        },
+        "required": ["url"]
+      },
+      "error": null
+    },
+    {
+      "name": "playwrightStep",
+      "distribution": "screenplan-playwright",
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "entryPoint": "screenplan_playwright:PlaywrightStep",
+      "allowed": false,
+      "title": null,
+      "description": null,
+      "targets": null,
+      "schema": null,
+      "error": null
+    }
+  ]
+}

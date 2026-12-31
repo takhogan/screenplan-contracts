@@ -1,0 +1,17 @@
+{
+  "format": "screenplan.action-result",
+  "version": 2,
+  "action": "pluginAction",
+  "action_group": 4,
+  "script_counter": 7,
+  "fields": {
+    "plugin": "httpRequest",
+    "distribution": "screenplan-http",
+    "plugin_version": "0.1.0",
+    "status": "success",
+    "output_var": "response",
+    "variables": ["itemId"],
+    "params": { "url": "https://api.example.com/items", "method": "POST", "auth": "bearer", "authSecret": "api-token" },
+    "result": { "method": "POST", "url": "https://api.example.com/items", "status": 201, "elapsed_ms": 84, "request_headers": { "Authorization": "***" } }
+  }
+}
