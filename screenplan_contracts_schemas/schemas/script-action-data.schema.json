@@ -451,7 +451,10 @@
         "targetContext":       { "$ref": "#/$defs/TargetContext" },
         "inputExpression":     { "type": "string" },
         "outputVarName":       { "type": "string" },
-        "conversionEngine":    { "type": "string", "enum": ["tesseractOCR", "easyOCR"] },
+        "conversionEngine":    { "type": "string", "enum": ["tesseractOCR", "paddleOCR", "easyOCR"],
+          "description": "The OCR engine. easyOCR is the name before format 25, which migrates it to paddleOCR; an engine that meets it runs paddleOCR with modelSize small." },
+        "modelSize":           { "type": "string", "enum": ["small", "medium", "high"],
+          "description": "paddleOCR only: the model size, small when missing. The engine picks the models for each size." },
         "characterWhiteList":  { "type": "string" },
         "targetType":          { "type": "string", "enum": ["character", "word", "sentence", "page", "rawLine"] },
         "runMode":             { "type": "string", "enum": ["normal", "debug"] },
@@ -743,6 +746,21 @@
         "actionType":      { "type": "string", "enum": ["startApplication", "stopApplication", "startDevice", "stopDevice", "start", "stop", "list"] },
         "actionPayload":   { "type": "string", "description": "For startApplication: an activity on adb, arguments on a desktop. Unused otherwise." },
         "applicationName": { "type": "string", "description": "For startApplication and stopApplication: a package on adb, a program or process name on a desktop. Unused for startDevice and stopDevice." }
+      }
+    },
+
+    "PluginActionData": {
+      "description": "pluginAction: runs a plugin action, a Python package with an entry point in the group screenplan.actions (ScriptEngine docs/plugins.md). The plugin gives a JSON Schema for its params; the editor builds the action's form from it, so a new plugin needs no editor release. A host runs only the plugins installed there and on its allowlist; a script holding a pluginAction for any other fails to load with PLUGIN_UNAVAILABLE, naming the plugin.",
+      "type": "object",
+      "additionalProperties": true,
+      "required": ["targetSystem", "plugin"],
+      "properties": {
+        "targetSystem":  { "$ref": "common.schema.json#/$defs/ActionTarget", "description": "none for a plugin that needs no device (httpRequest), else the slot of the device it acts on (an accessibility locator)." },
+        "plugin":        { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$", "description": "The plugin's name: its entry point's name, and the name on the allowlist." },
+        "params":        { "type": "object", "additionalProperties": true, "description": "The plugin's own actionData, checked at run time against the installed plugin's schema. A property its schema marks x-screenplan-input expression holds a Python expression, template holds text with {expression} parts; any other holds the value itself. Never a secret's value: a property marked x-screenplan-secret names a secret, read through the secret lookup when the action runs." },
+        "outputVarName": { "type": "string", "description": "The variable the plugin's output goes to; blank for none. An accessibility locator's output is a match in detectObject's shape, so a mouse action whose input expression names this variable clicks on it." },
+        "pluginSchema":  { "type": ["object", "null"], "description": "The plugin's params schema as the editor last read it from a host: a copy, so the form can be shown with no host. The engine always uses the installed plugin's own." },
+        "pluginVersion": { "type": ["string", "null"], "description": "The plugin's version the editor last saw. Informational." }
       }
     }
   }
